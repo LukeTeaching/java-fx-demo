@@ -39,6 +39,8 @@ git pull origin main
 
 ## 4. Cách mở và chạy một bài Demo
 
+
+
 ### Cách 1: Chạy trên IntelliJ IDEA (Khuyên dùng)
 1. Mở IntelliJ IDEA -> chọn **File** -> **Open...**
 2. Trỏ trực tiếp vào file `pom.xml` bên trong thư mục buổi học (ví dụ: `01-stage-scene-maven/pom.xml`) -> chọn **Open as Project**.

@@ -2,6 +2,7 @@ package org.example.demo1;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 
@@ -12,9 +13,11 @@ public class ResponsiveController {
     @FXML
     protected void handleAdd() {
         if (txtId.getText().isEmpty() || txtName.getText().isEmpty()) {
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Error");
             alert.setHeaderText(null);
+            alert.setContentText("Please fill all the fields");
+            alert.show();
             return;
         }
 
@@ -27,7 +30,14 @@ public class ResponsiveController {
     protected void handleDelete() {
         int selectedIndex = lvStudents.getSelectionModel().getSelectedIndex();
         if (selectedIndex >= 0) {
-            lvStudents.getItems().remove(selectedIndex);
+            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+            alert.setTitle("Confirmation");
+            alert.setHeaderText(null);
+            alert.setContentText("Are you sure you want to delete student with id: " + lvStudents.getSelectionModel().getSelectedItem() + "?");
+            alert.showAndWait();
+            if (alert.getResult() == ButtonType.OK) {
+                lvStudents.getItems().remove(selectedIndex);
+            }
         }
     }
 }

@@ -19,7 +19,7 @@ public class HelloController extends BaseController {
         welcomeText.setText("Welcome to JavaFX Application!");
     }
 
-    @Override
+    @FXML
     public void switchToScene(ActionEvent event) throws IOException {
         root = FXMLLoader.load(getClass().getResource("responsive-view.fxml"));
         stage = (Stage)((Node)event.getSource()).getScene().getWindow();

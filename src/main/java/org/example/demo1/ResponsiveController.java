@@ -9,6 +9,7 @@ import javafx.scene.Node;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
 
 import java.io.IOException;
@@ -34,10 +35,27 @@ public class ResponsiveController extends BaseController {
 
     }
     @FXML
-    protected void handleTableClick(){
+    protected void handleTableClick(MouseEvent event) throws IOException{
         Student selectedItem = tblStudent.getSelectionModel().getSelectedItem();
-        txtId.setText(selectedItem.getId());
-        txtName.setText(selectedItem.getName());
+        if(selectedItem == null){
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText(null);
+            alert.setContentText("Hãy chọn học sinh");
+            alert.show();
+            return;
+        }
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("detail-view.fxml"));
+        root = loader.load();
+
+        // 2. Get the destination controller and pass the argument
+        DetailController detailController = loader.getController();
+        detailController.initData(selectedItem);
+
+        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
+        scene = new Scene(root);
+        stage.setScene(scene);
+        stage.show();
     }
     @FXML
     protected void handleAdd() {
@@ -70,8 +88,8 @@ public class ResponsiveController extends BaseController {
         }
     }
 
-    @Override
-    public void switchToScene(ActionEvent event) throws IOException {
+    @FXML
+    public void switchToHomeScene(ActionEvent event) throws IOException {
         root = FXMLLoader.load(getClass().getResource("hello-view.fxml"));
         stage = (Stage)((Node)event.getSource()).getScene().getWindow();
         scene = new Scene(root);

@@ -12,5 +12,4 @@ public abstract class BaseController {
     protected Scene scene;
     protected Parent root;
 
-    public abstract void switchToScene(ActionEvent event) throws IOException;
 }

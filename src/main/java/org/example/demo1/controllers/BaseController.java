@@ -1,11 +1,8 @@
-package org.example.demo1;
+package org.example.demo1.controllers;
 
-import javafx.event.ActionEvent;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
-
-import java.io.IOException;
 
 public abstract class BaseController {
     protected Stage stage;

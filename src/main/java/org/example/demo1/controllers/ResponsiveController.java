@@ -1,4 +1,4 @@
-package org.example.demo1;
+package org.example.demo1.controllers;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -11,6 +11,8 @@ import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.input.MouseEvent;
 import javafx.stage.Stage;
+import org.example.demo1.HelloApplication;
+import org.example.demo1.models.Student;
 
 import java.io.IOException;
 
@@ -45,7 +47,7 @@ public class ResponsiveController extends BaseController {
             alert.show();
             return;
         }
-        FXMLLoader loader = new FXMLLoader(getClass().getResource("detail-view.fxml"));
+        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("detail-view.fxml"));
         root = loader.load();
 
         // 2. Get the destination controller and pass the argument
@@ -90,7 +92,7 @@ public class ResponsiveController extends BaseController {
 
     @FXML
     public void switchToHomeScene(ActionEvent event) throws IOException {
-        root = FXMLLoader.load(getClass().getResource("hello-view.fxml"));
+        root = FXMLLoader.load(HelloApplication.class.getResource("hello-view.fxml"));
         stage = (Stage)((Node)event.getSource()).getScene().getWindow();
         scene = new Scene(root);
         stage.setScene(scene);

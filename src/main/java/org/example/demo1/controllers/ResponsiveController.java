@@ -2,100 +2,155 @@ package org.example.demo1.controllers;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.fxml.FXMLLoader;
 import javafx.scene.Node;
-import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.MouseButton;
 import javafx.scene.input.MouseEvent;
-import javafx.stage.Stage;
-import org.example.demo1.HelloApplication;
 import org.example.demo1.models.Student;
 
-import java.io.IOException;
-
 public class ResponsiveController extends BaseController {
-    @FXML private TextField txtId, txtName;
-    @FXML private ListView<String> lvStudents;
+    @FXML private TextField txtId, txtSearch;
+    @FXML private TextField txtName;
     @FXML private TableView<Student> tblStudent;
     @FXML private TableColumn<Student, String> colId;
     @FXML private TableColumn<Student, String> colName;
+    @FXML private Button btnAdd;
+    @FXML private Button btnDelete;
+
+    private ObservableList<Student> studentList;
 
     @FXML
-    protected void initialize(){
-        // 1. Link columns to Student getter names (e.g., "id" -> getId())
+    protected void initialize() {
+        btnDelete.setDisable(true);
+
         colId.setCellValueFactory(new PropertyValueFactory<>("id"));
         colName.setCellValueFactory(new PropertyValueFactory<>("name"));
 
-        ObservableList<Student> data = FXCollections.observableArrayList(
+        studentList = FXCollections.observableArrayList(
                 new Student("001", "Luke"),
-                new Student ("002", "Loc")
+                new Student("002", "Loc")
         );
-        tblStudent.setItems(data);
+
+
+        // Bọc danh sách gốc vào FilteredList (mặc định p -> true là hiển thị tất cả)
+        FilteredList<Student> filteredData = new FilteredList<>(studentList, p -> true);
+
+        // 3. Lắng nghe thay đổi trên ô tìm kiếm để cập nhật điều kiện lọc (Predicate)
+        txtSearch.textProperty().addListener((observable, oldValue, newValue) -> {
+            filteredData.setPredicate(student -> {
+                // Nếu ô tìm kiếm trống -> hiển thị toàn bộ
+                if (newValue == null || newValue.isBlank()) {
+                    return true;
+                }
+
+                String keyword = newValue.trim().toLowerCase();
+                
+                // Khớp theo ID hoặc Tên (không phân biệt hoa thường)
+                return student.getId().toLowerCase().contains(keyword)
+                        || student.getName().toLowerCase().contains(keyword);
+            });
+        });
+
+        // 4. Bọc FilteredList vào SortedList để giữ tính năng bấm tiêu đề cột sắp xếp
+        SortedList<Student> sortedData = new SortedList<>(filteredData);
+
+        // 5. Ràng buộc bộ so sánh sắp xếp của SortedList với TableView
+        sortedData.comparatorProperty().bind(tblStudent.comparatorProperty());
+
+
+        // 6. Gắn lớp ngoài cùng (sortedData) vào TableView
+        tblStudent.setItems(sortedData);
+
+        // Tự động bật/tắt nút Xóa mỗi khi vùng chọn thay đổi (chuột, phím mũi tên, hoặc khi bảng rỗng)
+        tblStudent.getSelectionModel().selectedItemProperty().addListener(
+                (obs, oldSelection, newSelection) -> btnDelete.setDisable(newSelection == null)
+        );
+
 
     }
+
     @FXML
-    protected void handleTableClick(MouseEvent event) throws IOException{
-        Student selectedItem = tblStudent.getSelectionModel().getSelectedItem();
-        if(selectedItem == null){
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText(null);
-            alert.setContentText("Hãy chọn học sinh");
-            alert.show();
+    protected void handleTableClick(MouseEvent event) {
+        if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() != 2) {
             return;
         }
-        FXMLLoader loader = new FXMLLoader(HelloApplication.class.getResource("detail-view.fxml"));
-        root = loader.load();
 
-        // 2. Get the destination controller and pass the argument
-        DetailController detailController = loader.getController();
-        detailController.initData(selectedItem);
+        // Xác minh người dùng thực sự double-click vào một dòng dữ liệu (tránh click nhầm header hoặc khoảng trống)
+        if (!isClickOnValidRow(event)) {
+            return;
+        }
 
-        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
-        scene = new Scene(root);
-        stage.setScene(scene);
-        stage.show();
+        Student selectedStudent = tblStudent.getSelectionModel().getSelectedItem();
+        if (selectedStudent != null) {
+            switchScene(event, "detail-view.fxml", (DetailController controller) -> {
+                controller.initData(selectedStudent);
+            });
+        }
     }
+
     @FXML
     protected void handleAdd() {
-        if (txtId.getText().isEmpty() || txtName.getText().isEmpty()) {
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText(null);
-            alert.setContentText("Please fill all the fields");
-            alert.show();
+        String id = txtId.getText() == null ? "" : txtId.getText().trim();
+        String name = txtName.getText() == null ? "" : txtName.getText().trim();
+
+        if (id.isEmpty() || name.isEmpty()) {
+            showAlert(Alert.AlertType.ERROR, "Lỗi nhập liệu", "Vui lòng nhập đầy đủ ID và Tên sinh viên.");
             return;
         }
 
-        tblStudent.getItems().add(new Student(txtId.getText(), txtName.getText()));
+        boolean isDuplicateId = studentList.stream()
+                .anyMatch(s -> s.getId().equalsIgnoreCase(id));
+        if (isDuplicateId) {
+            showAlert(Alert.AlertType.WARNING, "Trùng mã sinh viên", "ID '" + id + "' đã tồn tại trong danh sách.");
+            txtId.requestFocus();
+            return;
+        }
+
+        studentList.add(new Student(id, name));
         txtId.clear();
         txtName.clear();
+        txtId.requestFocus();
     }
 
     @FXML
     protected void handleDelete() {
-        int selectedIndex = tblStudent.getSelectionModel().getSelectedIndex();
-        if (selectedIndex >= 0) {
-            Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
-            alert.setTitle("Confirmation");
-            alert.setHeaderText(null);
-            alert.setContentText("Are you sure you want to delete student with id: " + tblStudent.getItems().get(selectedIndex).getId() + "?");
-            alert.showAndWait();
-            if (alert.getResult() == ButtonType.OK) {
-                tblStudent.getItems().remove(selectedIndex);
-            }
+        Student selectedStudent = tblStudent.getSelectionModel().getSelectedItem();
+        if (selectedStudent == null) {
+            return;
+        }
+
+        boolean confirmed = showConfirmation(
+                "Xác nhận xóa",
+                "Bạn có chắc chắn muốn xóa sinh viên có ID: " + selectedStudent.getId() + "?"
+        );
+
+        if (confirmed) {
+            studentList.remove(selectedStudent);
+            tblStudent.getSelectionModel().clearSelection();
         }
     }
 
     @FXML
-    public void switchToHomeScene(ActionEvent event) throws IOException {
-        root = FXMLLoader.load(HelloApplication.class.getResource("hello-view.fxml"));
-        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
-        scene = new Scene(root);
-        stage.setScene(scene);
-        stage.show();
+    public void switchToHomeScene(ActionEvent event) {
+        switchScene(event, "hello-view.fxml");
+    }
+
+    /**
+     * Leo ngược cây Node từ điểm click để kiểm tra xem có nằm trong TableRow không rỗng hay không.
+     */
+    private boolean isClickOnValidRow(MouseEvent event) {
+        Node target = (Node) event.getTarget();
+        while (target != null && target != tblStudent) {
+            if (target instanceof TableRow<?> row) {
+                return !row.isEmpty();
+            }
+            target = target.getParent();
+        }
+        return false;
     }
 }

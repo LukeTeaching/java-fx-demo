@@ -22,11 +22,6 @@ public class DetailController extends BaseController {
 
     @FXML
     public void switchToHomeScene(ActionEvent event) throws IOException {
-        root = FXMLLoader.load(HelloApplication.class.getResource("responsive-view.fxml"));
-        stage = (Stage)((Node)event.getSource()).getScene().getWindow();
-        scene = new Scene(root);
-        stage.setScene(scene);
-        stage.setResizable(true);
-        stage.show();
+        switchScene(event, "responsive-view.fxml");
     }
 }

@@ -42,14 +42,15 @@
             <HBox prefHeight="100.0" prefWidth="200.0">
                <children>
                   <Button mnemonicParsing="false" onAction="#handleAdd" text="Thêm" />
-                  <Button mnemonicParsing="false" onAction="#handleDelete" text="Xóa" />
+                  <Button fx:id="btnDelete" mnemonicParsing="false" onAction="#handleDelete" text="Xóa" />
                </children>
             </HBox>
+            <TextField fx:id="txtSearch" text="Search id" />
          </children>
       </VBox>
    </left>
    <center>
-      <TableView onMouseClicked="#handleTableClick" fx:id="tblStudent" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
+      <TableView fx:id="tblStudent" onMouseClicked="#handleTableClick" prefHeight="200.0" prefWidth="200.0" BorderPane.alignment="CENTER">
         <columns>
           <TableColumn fx:id="colId" prefWidth="75.0" text="MSSV" />
           <TableColumn fx:id="colName" prefWidth="75.0" text="Họ và Tên" />

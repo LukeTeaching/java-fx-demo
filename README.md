@@ -54,10 +54,5 @@ cd 01-stage-scene-maven
 mvn clean javafx:run
 ```
 
-## 5. Xử lý lỗi thường gặp
-* **Lỗi `JavaFX runtime components are missing`:** Xảy ra khi bấm trực tiếp nút Run (mũi tên xanh) ở file `Main.java` thay vì chạy qua Maven. Hãy chạy bằng lệnh `mvn clean javafx:run` hoặc plugin `javafx:run` ở tab Maven.
-* **Lỗi `'mvn' is not recognized` trong Terminal của IntelliJ:** Kiểm tra lại biến môi trường `PATH` của Maven và khởi động lại IntelliJ IDEA để IDE nhận biến môi trường mới.
-
-* **Lỗi `javafx.fxml.LoadException` :** Xảy ra khi sai đường dẫn file `.fxml` trong `getResource()`, sai tên class ở thuộc tính `fx:controller`, hoặc khai báo `onAction="#tenHam"` trong Scene Builder nhưng chưa tạo hàm tương ứng trong Controller.
-
-* **Lỗi phân quyền `module-info.java` (InaccessibleObjectException / @FXML bị null):** Xảy ra khi tách Controller sang package mới nhưng quên mở quyền phản chiếu (reflection). Cách sửa: thêm dòng `opens <ten.package.controller> to javafx.fxml;` vào `module-info.java`.
+---
+> ⚠️ **Gặp lỗi khi chạy project?** Xem hướng dẫn sửa nhanh các lỗi Maven, JDK và FXML tại [docs/TROUBLESHOOTING.md](./docs/TROUBLESHOOTING.md) trước khi nhắn tin hỏi giảng viên.

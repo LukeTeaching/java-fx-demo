@@ -3,15 +3,6 @@
 > **Quy tắc tra cứu:** Nhấn `Ctrl + F` (hoặc `Cmd + F`), dán **từ khóa chính** trong dòng thông báo lỗi màu đỏ vào ô tìm kiếm. Không copy cả đường dẫn ổ đĩa cá nhân (ví dụ `C:\Users\TenBan\...`).
 
 ---
-## Vài lỗi thường gặp
-* **Lỗi `JavaFX runtime components are missing`:** Xảy ra khi bấm trực tiếp nút Run (mũi tên xanh) ở file `Main.java` thay vì chạy qua Maven. Hãy chạy bằng lệnh `mvn clean javafx:run` hoặc plugin `javafx:run` ở tab Maven.
-* **Lỗi `'mvn' is not recognized` trong Terminal của IntelliJ:** Kiểm tra lại biến môi trường `PATH` của Maven và khởi động lại IntelliJ IDEA để IDE nhận biến môi trường mới.
-
-* **Lỗi `javafx.fxml.LoadException` :** Xảy ra khi sai đường dẫn file `.fxml` trong `getResource()`, sai tên class ở thuộc tính `fx:controller`, hoặc khai báo `onAction="#tenHam"` trong Scene Builder nhưng chưa tạo hàm tương ứng trong Controller.
-
-* **Lỗi phân quyền `module-info.java` (InaccessibleObjectException / @FXML bị null):** Xảy ra khi tách Controller sang package mới nhưng quên mở quyền phản chiếu (reflection). Cách sửa: thêm dòng `opens <ten.package.controller> to javafx.fxml;` vào `module-info.java`.
-
----
 
 ## 1. Lỗi Môi trường & Build (JDK / Maven)
 
@@ -43,4 +34,5 @@
 * **Cách khắc phục:**
   1. Kiểm tra đường dẫn trong `getResource("/com/example/view/ten-file.fxml")` — bắt buộc phải có dấu `/` ở đầu nếu tính từ gốc `src/main/resources`.
   2. Mở file `.fxml` bằng tab **Text**, kiểm tra dòng đầu tiên xem `fx:controller="package.hien.tai.TenController"` đã khớp chính xác với package mới chưa.
-  3. Chạy `mvn clean` để xóa file build cũ còn sót lại trong thư mục `target/`.
+  3. Thêm dòng `opens <ten.package.controller> to javafx.fxml;` vào `module-info.java`
+  4. Chạy `mvn clean` để xóa file build cũ còn sót lại trong thư mục `target/`.

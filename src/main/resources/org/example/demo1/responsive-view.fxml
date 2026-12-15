@@ -45,7 +45,7 @@
                   <Button fx:id="btnDelete" mnemonicParsing="false" onAction="#handleDelete" text="Xóa" />
                </children>
             </HBox>
-            <TextField fx:id="txtSearch" text="Search id" />
+            <TextField fx:id="txtSearch" promptText="Tìm theo MSSV" />
          </children>
       </VBox>
    </left>

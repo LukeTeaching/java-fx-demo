@@ -19,7 +19,6 @@ public class ResponsiveController extends BaseController {
     @FXML private TableView<Student> tblStudent;
     @FXML private TableColumn<Student, String> colId;
     @FXML private TableColumn<Student, String> colName;
-    @FXML private Button btnAdd;
     @FXML private Button btnDelete;
 
     private ObservableList<Student> studentList;
@@ -41,7 +40,7 @@ public class ResponsiveController extends BaseController {
         FilteredList<Student> filteredData = new FilteredList<>(studentList, p -> true);
 
         // 3. Lắng nghe thay đổi trên ô tìm kiếm để cập nhật điều kiện lọc (Predicate)
-        txtSearch.textProperty().addListener((observable, oldValue, newValue) -> {
+        txtSearch.textProperty().addListener((observable, oldValue, newValue) ->
             filteredData.setPredicate(student -> {
                 // Nếu ô tìm kiếm trống -> hiển thị toàn bộ
                 if (newValue == null || newValue.isBlank()) {
@@ -53,8 +52,7 @@ public class ResponsiveController extends BaseController {
                 // Khớp theo ID hoặc Tên (không phân biệt hoa thường)
                 return student.getId().toLowerCase().contains(keyword)
                         || student.getName().toLowerCase().contains(keyword);
-            });
-        });
+            }));
 
         // 4. Bọc FilteredList vào SortedList để giữ tính năng bấm tiêu đề cột sắp xếp
         SortedList<Student> sortedData = new SortedList<>(filteredData);
@@ -87,9 +85,7 @@ public class ResponsiveController extends BaseController {
 
         Student selectedStudent = tblStudent.getSelectionModel().getSelectedItem();
         if (selectedStudent != null) {
-            switchScene(event, "detail-view.fxml", (DetailController controller) -> {
-                controller.initData(selectedStudent);
-            });
+            switchScene(event, "detail-view.fxml", (DetailController controller) -> controller.initData(selectedStudent));
         }
     }
 

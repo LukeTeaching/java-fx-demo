@@ -4,7 +4,9 @@ import javafx.beans.property.SimpleStringProperty;
 
 public class Student {
     private final SimpleStringProperty id;
-    public final SimpleStringProperty name;
+    private final SimpleStringProperty name;
+
+
 
     public Student(String id, String name){
         this.id = new SimpleStringProperty(id);

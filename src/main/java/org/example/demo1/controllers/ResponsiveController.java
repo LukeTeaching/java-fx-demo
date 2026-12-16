@@ -1,5 +1,6 @@
 package org.example.demo1.controllers;
 
+import javafx.beans.binding.Bindings;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
@@ -19,16 +20,30 @@ public class ResponsiveController extends BaseController {
     @FXML private TableView<Student> tblStudent;
     @FXML private TableColumn<Student, String> colId;
     @FXML private TableColumn<Student, String> colName;
-    @FXML private Button btnDelete;
+    @FXML private Button btnDelete, btnSave, btnClear;
 
     private ObservableList<Student> studentList;
 
     @FXML
     protected void initialize() {
-        btnDelete.setDisable(true);
 
-        colId.setCellValueFactory(new PropertyValueFactory<>("id"));
-        colName.setCellValueFactory(new PropertyValueFactory<>("name"));
+
+        colId.setCellValueFactory(cellData -> cellData.getValue().idProperty());
+        colName.setCellValueFactory(cellData -> cellData.getValue().nameProperty());
+
+        colId.setCellFactory(column -> new TableCell<>() {
+            @Override
+            protected void updateItem(String item, boolean empty) {
+                super.updateItem(item, empty);
+                if (empty || item == null) {
+                    setText(null);
+                    setStyle(""); // BẮT BUỘC reset style để chống lỗi cell virtualization khi scroll
+                } else {
+                    setText("[#" + item + "]");
+                    setStyle(item.startsWith("00") ? "-fx-text-fill: #1a73e8; -fx-font-weight: bold;" : "");
+                }
+            }
+        });
 
         studentList = FXCollections.observableArrayList(
                 new Student("001", "Luke"),
@@ -65,49 +80,64 @@ public class ResponsiveController extends BaseController {
         tblStudent.setItems(sortedData);
 
         // Tự động bật/tắt nút Xóa mỗi khi vùng chọn thay đổi (chuột, phím mũi tên, hoặc khi bảng rỗng)
-        tblStudent.getSelectionModel().selectedItemProperty().addListener(
-                (obs, oldSelection, newSelection) -> btnDelete.setDisable(newSelection == null)
+        btnDelete.disableProperty().bind(
+                tblStudent.getSelectionModel().selectedItemProperty().isNull()
         );
-
+        btnClear.disableProperty().bind(
+                tblStudent.getSelectionModel().selectedItemProperty().isNull()
+        );
 
     }
 
     @FXML
     protected void handleTableClick(MouseEvent event) {
-        if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() != 2) {
-            return;
-        }
-
         // Xác minh người dùng thực sự double-click vào một dòng dữ liệu (tránh click nhầm header hoặc khoảng trống)
-        if (!isClickOnValidRow(event)) {
+        if (event.getButton() != MouseButton.PRIMARY || !isClickOnValidRow(event)) {
             return;
         }
 
-        Student selectedStudent = tblStudent.getSelectionModel().getSelectedItem();
-        if (selectedStudent != null) {
-            switchScene(event, "detail-view.fxml", (DetailController controller) -> controller.initData(selectedStudent));
+        switch (event.getClickCount()) {
+                case 1:
+                    var selectedItem = tblStudent.getSelectionModel().selectedItemProperty();
+                    txtId.disableProperty().bind(selectedItem.isNotNull());
+                    btnSave.textProperty().bind(
+                            Bindings.when(selectedItem.isNotNull()).then("Cập nhật").otherwise("Thêm")
+                    );
+                    txtName.setText(selectedItem.getValue().getName());
+                    txtId.setText(selectedItem.getValue().getId());
+                    break;
+                case 2:
+                    Student selectedStudent = tblStudent.getSelectionModel().getSelectedItem();
+                    if (selectedStudent != null) {
+                        switchScene(event, "detail-view.fxml", (DetailController controller) -> controller.initData(selectedStudent));
+                    }
+                    break;
         }
+
     }
 
     @FXML
-    protected void handleAdd() {
+    protected void handleSaveAction(ActionEvent event) {
         String id = txtId.getText() == null ? "" : txtId.getText().trim();
         String name = txtName.getText() == null ? "" : txtName.getText().trim();
-
         if (id.isEmpty() || name.isEmpty()) {
             showAlert(Alert.AlertType.ERROR, "Lỗi nhập liệu", "Vui lòng nhập đầy đủ ID và Tên sinh viên.");
             return;
         }
-
-        boolean isDuplicateId = studentList.stream()
-                .anyMatch(s -> s.getId().equalsIgnoreCase(id));
-        if (isDuplicateId) {
-            showAlert(Alert.AlertType.WARNING, "Trùng mã sinh viên", "ID '" + id + "' đã tồn tại trong danh sách.");
-            txtId.requestFocus();
-            return;
+        Student selectedItem = tblStudent.getSelectionModel().getSelectedItem();
+        if (selectedItem == null) {
+            boolean isDuplicateId = studentList.stream()
+                    .anyMatch(s -> s.getId().equalsIgnoreCase(id));
+            if (isDuplicateId) {
+                showAlert(Alert.AlertType.WARNING, "Trùng mã sinh viên", "ID '" + id + "' đã tồn tại trong danh sách.");
+                txtId.requestFocus();
+                return;
+            }
+            studentList.add(new Student(id, name));
+        }else{
+            selectedItem.setName(name);
+            tblStudent.getSelectionModel().clearSelection();
         }
-
-        studentList.add(new Student(id, name));
         txtId.clear();
         txtName.clear();
         txtId.requestFocus();
@@ -129,6 +159,15 @@ public class ResponsiveController extends BaseController {
             studentList.remove(selectedStudent);
             tblStudent.getSelectionModel().clearSelection();
         }
+    }
+
+    @FXML
+    protected void handleClear() {
+        txtId.clear();
+        txtName.clear();
+        txtId.requestFocus();
+        tblStudent.getSelectionModel().clearSelection();
+
     }
 
     @FXML

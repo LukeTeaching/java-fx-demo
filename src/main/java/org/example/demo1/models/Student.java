@@ -21,6 +21,14 @@ public class Student {
         return name.get();
     }
 
+    //Setter
+    public void setId(String id) {
+        this.id.set(id);
+    }
+    public void setName(String name) {
+        this.name.set(name);
+    }
+
     // Property getters (optional, useful for data binding)
     public SimpleStringProperty idProperty(){
         return id;

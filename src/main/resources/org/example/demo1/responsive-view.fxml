@@ -41,11 +41,12 @@
             </GridPane>
             <HBox prefHeight="100.0" prefWidth="200.0">
                <children>
-                  <Button mnemonicParsing="false" onAction="#handleAdd" text="Thêm" />
+                  <Button fx:id="btnSave" mnemonicParsing="false" onAction="#handleSaveAction" text="Thêm" />
                   <Button fx:id="btnDelete" mnemonicParsing="false" onAction="#handleDelete" text="Xóa" />
+                   <Button fx:id="btnClear" mnemonicParsing="false" onAction="#handleClear" text="Thoát" />
                </children>
             </HBox>
-            <TextField fx:id="txtSearch" promptText="Tìm theo MSSV" />
+            <TextField fx:id="txtSearch" promptText="Tìm theo MSSV hoặc Tên" />
          </children>
       </VBox>
    </left>

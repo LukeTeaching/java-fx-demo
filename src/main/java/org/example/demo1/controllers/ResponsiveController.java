@@ -15,12 +15,18 @@ import javafx.scene.input.MouseEvent;
 import org.example.demo1.models.Student;
 
 public class ResponsiveController extends BaseController {
-    @FXML private TextField txtId, txtSearch;
-    @FXML private TextField txtName;
-    @FXML private TableView<Student> tblStudent;
-    @FXML private TableColumn<Student, String> colId;
-    @FXML private TableColumn<Student, String> colName;
-    @FXML private Button btnDelete, btnSave, btnClear;
+    @FXML
+    private TextField txtId, txtSearch;
+    @FXML
+    private TextField txtName;
+    @FXML
+    private TableView<Student> tblStudent;
+    @FXML
+    private TableColumn<Student, String> colId;
+    @FXML
+    private TableColumn<Student, String> colName;
+    @FXML
+    private Button btnDelete, btnSave, btnClear;
 
     private ObservableList<Student> studentList;
 
@@ -56,18 +62,18 @@ public class ResponsiveController extends BaseController {
 
         // 3. Lắng nghe thay đổi trên ô tìm kiếm để cập nhật điều kiện lọc (Predicate)
         txtSearch.textProperty().addListener((observable, oldValue, newValue) ->
-            filteredData.setPredicate(student -> {
-                // Nếu ô tìm kiếm trống -> hiển thị toàn bộ
-                if (newValue == null || newValue.isBlank()) {
-                    return true;
-                }
+                filteredData.setPredicate(student -> {
+                    // Nếu ô tìm kiếm trống -> hiển thị toàn bộ
+                    if (newValue == null || newValue.isBlank()) {
+                        return true;
+                    }
 
-                String keyword = newValue.trim().toLowerCase();
-                
-                // Khớp theo ID hoặc Tên (không phân biệt hoa thường)
-                return student.getId().toLowerCase().contains(keyword)
-                        || student.getName().toLowerCase().contains(keyword);
-            }));
+                    String keyword = newValue.trim().toLowerCase();
+
+                    // Khớp theo ID hoặc Tên (không phân biệt hoa thường)
+                    return student.getId().toLowerCase().contains(keyword)
+                            || student.getName().toLowerCase().contains(keyword);
+                }));
 
         // 4. Bọc FilteredList vào SortedList để giữ tính năng bấm tiêu đề cột sắp xếp
         SortedList<Student> sortedData = new SortedList<>(filteredData);
@@ -86,32 +92,32 @@ public class ResponsiveController extends BaseController {
         btnClear.disableProperty().bind(
                 tblStudent.getSelectionModel().selectedItemProperty().isNull()
         );
-
+        var selectedItem = tblStudent.getSelectionModel().selectedItemProperty();
+        txtId.disableProperty().bind(selectedItem.isNotNull());
+        btnSave.textProperty().bind(
+                Bindings.when(selectedItem.isNotNull()).then("Cập nhật").otherwise("Thêm")
+        );
+        // 2. Dùng listener để đổ dữ liệu lên form khi đổi dòng (an toàn cả khi Ctrl+Click bỏ chọn)
+        selectedItem.addListener((obs, oldStudent, newStudent) -> {
+            if (newStudent != null) {
+                txtId.setText(newStudent.getId());
+                txtName.setText(newStudent.getName());
+            } else {
+                txtId.clear();
+                txtName.clear();
+            }
+        });
     }
 
     @FXML
     protected void handleTableClick(MouseEvent event) {
         // Xác minh người dùng thực sự double-click vào một dòng dữ liệu (tránh click nhầm header hoặc khoảng trống)
-        if (event.getButton() != MouseButton.PRIMARY || !isClickOnValidRow(event)) {
+        if (event.getButton() != MouseButton.PRIMARY || event.getClickCount() != 2 || !isClickOnValidRow(event)) {
             return;
         }
-
-        switch (event.getClickCount()) {
-                case 1:
-                    var selectedItem = tblStudent.getSelectionModel().selectedItemProperty();
-                    txtId.disableProperty().bind(selectedItem.isNotNull());
-                    btnSave.textProperty().bind(
-                            Bindings.when(selectedItem.isNotNull()).then("Cập nhật").otherwise("Thêm")
-                    );
-                    txtName.setText(selectedItem.getValue().getName());
-                    txtId.setText(selectedItem.getValue().getId());
-                    break;
-                case 2:
-                    Student selectedStudent = tblStudent.getSelectionModel().getSelectedItem();
-                    if (selectedStudent != null) {
-                        switchScene(event, "detail-view.fxml", (DetailController controller) -> controller.initData(selectedStudent));
-                    }
-                    break;
+        Student selectedStudent = tblStudent.getSelectionModel().getSelectedItem();
+        if (selectedStudent != null) {
+            switchScene(event, "detail-view.fxml", (DetailController controller) -> controller.initData(selectedStudent));
         }
 
     }
@@ -134,7 +140,7 @@ public class ResponsiveController extends BaseController {
                 return;
             }
             studentList.add(new Student(id, name));
-        }else{
+        } else {
             selectedItem.setName(name);
             tblStudent.getSelectionModel().clearSelection();
         }

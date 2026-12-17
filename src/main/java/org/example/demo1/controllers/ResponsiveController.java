@@ -30,6 +30,9 @@ public class ResponsiveController extends BaseController {
 
     private ObservableList<Student> studentList;
 
+    // Thêm biến lưu bản sao để rollback nếu người dùng xóa trắng tên
+    private String backupName;
+
     @FXML
     protected void initialize() {
 
@@ -85,24 +88,31 @@ public class ResponsiveController extends BaseController {
         // 6. Gắn lớp ngoài cùng (sortedData) vào TableView
         tblStudent.setItems(sortedData);
 
-        // Tự động bật/tắt nút Xóa mỗi khi vùng chọn thay đổi (chuột, phím mũi tên, hoặc khi bảng rỗng)
+        // Khóa trạng thái các control bằng Property Binding
+        var selectedItem = tblStudent.getSelectionModel().selectedItemProperty();
         btnDelete.disableProperty().bind(
-                tblStudent.getSelectionModel().selectedItemProperty().isNull()
+                selectedItem.isNull()
         );
         btnClear.disableProperty().bind(
-                tblStudent.getSelectionModel().selectedItemProperty().isNull()
+                selectedItem.isNull()
         );
-        var selectedItem = tblStudent.getSelectionModel().selectedItemProperty();
         txtId.disableProperty().bind(selectedItem.isNotNull());
-        btnSave.textProperty().bind(
-                Bindings.when(selectedItem.isNotNull()).then("Cập nhật").otherwise("Thêm")
-        );
-        // 2. Dùng listener để đổ dữ liệu lên form khi đổi dòng (an toàn cả khi Ctrl+Click bỏ chọn)
+        btnSave.disableProperty().bind(selectedItem.isNotNull());
+        // Quản lý vòng đời bindBidirectional + Rollback khi bỏ trống tên
         selectedItem.addListener((obs, oldStudent, newStudent) -> {
+            if (oldStudent != null) {
+                txtName.textProperty().unbindBidirectional(oldStudent.nameProperty());
+                if (oldStudent.getName() == null || oldStudent.getName().isBlank()) {
+                    oldStudent.setName(backupName);
+                }
+            }
+
             if (newStudent != null) {
+                backupName = newStudent.getName();
                 txtId.setText(newStudent.getId());
-                txtName.setText(newStudent.getName());
+                txtName.textProperty().bindBidirectional(newStudent.nameProperty());
             } else {
+                backupName = null;
                 txtId.clear();
                 txtName.clear();
             }
@@ -130,20 +140,14 @@ public class ResponsiveController extends BaseController {
             showAlert(Alert.AlertType.ERROR, "Lỗi nhập liệu", "Vui lòng nhập đầy đủ ID và Tên sinh viên.");
             return;
         }
-        Student selectedItem = tblStudent.getSelectionModel().getSelectedItem();
-        if (selectedItem == null) {
-            boolean isDuplicateId = studentList.stream()
-                    .anyMatch(s -> s.getId().equalsIgnoreCase(id));
-            if (isDuplicateId) {
-                showAlert(Alert.AlertType.WARNING, "Trùng mã sinh viên", "ID '" + id + "' đã tồn tại trong danh sách.");
-                txtId.requestFocus();
-                return;
-            }
-            studentList.add(new Student(id, name));
-        } else {
-            selectedItem.setName(name);
-            tblStudent.getSelectionModel().clearSelection();
+        boolean isDuplicateId = studentList.stream()
+                .anyMatch(s -> s.getId().equalsIgnoreCase(id));
+        if (isDuplicateId) {
+            showAlert(Alert.AlertType.WARNING, "Trùng mã sinh viên", "ID '" + id + "' đã tồn tại trong danh sách.");
+            txtId.requestFocus();
+            return;
         }
+        studentList.add(new Student(id, name));
         txtId.clear();
         txtName.clear();
         txtId.requestFocus();
@@ -169,10 +173,9 @@ public class ResponsiveController extends BaseController {
 
     @FXML
     protected void handleClear() {
-        txtId.clear();
-        txtName.clear();
-        txtId.requestFocus();
         tblStudent.getSelectionModel().clearSelection();
+        txtId.requestFocus();
+
 
     }
 

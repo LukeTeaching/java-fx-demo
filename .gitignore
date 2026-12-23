@@ -53,6 +53,10 @@ Desktop.ini
 # --- Cấu hình nhạy cảm / Local DB ---
 .env
 *.local.properties
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
 
 # --- Maven ---
 target/
@@ -65,3 +69,5 @@ dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
 .mvn/wrapper/maven-wrapper.jar
+
+.agents/

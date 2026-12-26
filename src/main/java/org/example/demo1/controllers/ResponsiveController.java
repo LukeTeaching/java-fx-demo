@@ -174,12 +174,6 @@ public class ResponsiveController extends BaseController {
         tblStudent.getSelectionModel().clearSelection();
         txtId.requestFocus();
     }
-
-    @FXML
-    public void switchToHomeScene(ActionEvent event) {
-        switchScene(event, "hello-view.fxml");
-    }
-
     /**
      * Leo ngược cây Node từ điểm click để kiểm tra xem có nằm trong TableRow không rỗng hay không.
      */

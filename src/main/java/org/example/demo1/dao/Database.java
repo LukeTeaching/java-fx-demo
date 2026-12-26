@@ -14,12 +14,17 @@ public class Database {
             System.getProperty("user.home"), ".demo-1", "app.db"
     );
     private static final String URL = "jdbc:sqlite:" + DB_PATH.toAbsolutePath();
+    private static volatile boolean initialized = false;
 
     public static Connection connect() throws SQLException {
         return DriverManager.getConnection(URL);
     }
 
-    public static void initialize() {
+    public static synchronized void initialize() {
+        if (initialized) {
+            return;
+        }
+
         try {
             Files.createDirectories(DB_PATH.getParent());
         } catch (IOException e) {
@@ -35,6 +40,7 @@ public class Database {
         try (Connection conn = connect();
              Statement stmt = conn.createStatement()) {
             stmt.execute(sql);
+            initialized = true;
         } catch (SQLException e) {
             throw new RuntimeException("Lỗi khi khởi tạo cơ sở dữ liệu", e);
         }
